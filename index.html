@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로또 번호 추천</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --bg-white: #ffffff;
+      --text: #111111;
+      --text-muted: #757575;
+      --border: #e5e5e5;
+      --accent: #111111;
+      --ball-size: 44px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      background: var(--bg-white);
+      color: var(--text);
+    }
+
+    /* 나이키 스타일 헤더 - 흰색, 미니멀 */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      z-index: 100;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text);
+    }
+    .nav-main {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .nav-main a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .nav-main a:hover,
+    .nav-main a.active {
+      color: var(--text);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--bg);
+      border-radius: 24px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .search-wrap svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.7;
+    }
+
+    /* 히어로 - 나이키식 풀 bleed, 강렬한 비주얼 */
+    .hero {
+      min-height: 55vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 100px 5% 80px;
+      margin-top: 60px;
+      background: linear-gradient(165deg, #1a1a1a 0%, #2d2d2d 40%, #1f1f1f 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 80%, rgba(200, 180, 220, 0.12), transparent 50%),
+                  radial-gradient(ellipse 50% 40% at 80% 20%, rgba(255, 200, 180, 0.08), transparent 45%);
+      pointer-events: none;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-title {
+      font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.3);
+    }
+    .hero-desc {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.75);
+      max-width: 420px;
+      margin-bottom: 1.75rem;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.75rem;
+      background: #ffffff;
+      color: #111111;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    .hero-cta:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .hero-cta svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* 메인 - 여백 많고 깔끔한 섹션 */
+    .main {
+      padding: 4rem 5% 5rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .row-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+    .card {
+      background: var(--bg-white);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .game-item {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      text-align: left;
+      transition: background 0.2s, box-shadow 0.2s;
+      border: 1px solid transparent;
+    }
+    .game-item:hover {
+      background: #ebebeb;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .game-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .balls-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      min-height: 52px;
+    }
+
+    .ball {
+      width: var(--ball-size);
+      height: var(--ball-size);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #1a1a1a;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      transition: transform 0.2s ease;
+    }
+
+    .ball.bonus {
+      width: 40px;
+      height: 40px;
+      font-size: 0.95rem;
+      border: 2px solid var(--text);
+      background: transparent !important;
+      color: var(--text);
+    }
+
+    .bonus-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-left: 0.5rem;
+    }
+    .bonus-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ball.pop {
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .ball:hover {
+      transform: scale(1.06);
+    }
+
+    .ball.yellow { background: linear-gradient(145deg, #f5d547, #e6c01a); }
+    .ball.blue { background: linear-gradient(145deg, #5b9cf7, #3b82f6); }
+    .ball.red { background: linear-gradient(145deg, #e85a5a, #dc2626); }
+    .ball.gray { background: linear-gradient(145deg, #9ca3af, #6b7280); }
+    .ball.green { background: linear-gradient(145deg, #4ade80, #22c55e); }
+
+    /* 나이키 스타일 CTA - 검정 버튼 */
+    .btn-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.75rem 1.75rem;
+      border: none;
+      border-radius: 24px;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn:hover {
+      background: #333333;
+      transform: scale(1.02);
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">LOTTO</div>
+      <nav class="nav-main">
+        <a href="#" class="active">번호 추천</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span>Q 검색</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">오늘의 로또 번호</h1>
+      <p class="hero-desc">한 번에 5게임, 6개 번호 + 보너스 번호를 무작위로 뽑아드려요.</p>
+      <a href="#recommend" class="hero-cta" id="heroCta">
+        자세히 보기
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <main class="main" id="recommend">
+    <h2 class="row-title">추천 번호</h2>
+    <div class="card">
+      <div class="game-list" id="gameList"></div>
+      <div class="btn-wrap">
+        <button class="btn" id="generateBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+          <span id="btnText">5게임 다시 뽑기</span>
+        </button>
+        <span class="hint">버튼을 누를 때마다 새로운 번호가 생성됩니다</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('heroCta').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('recommend').scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+
+  <script>
+    const gameList = document.getElementById('gameList');
+    const generateBtn = document.getElementById('generateBtn');
+
+    const GAMES_COUNT = 5;
+
+    function getBallColor(num) {
+      if (num <= 10) return 'yellow';
+      if (num <= 20) return 'blue';
+      if (num <= 30) return 'red';
+      if (num <= 40) return 'gray';
+      return 'green';
+    }
+
+    function generateOneGame() {
+      const main = [];
+      while (main.length < 6) {
+        const num = Math.floor(Math.random() * 45) + 1;
+        if (!main.includes(num)) main.push(num);
+      }
+      main.sort((a, b) => a - b);
+
+      let bonus;
+      do {
+        bonus = Math.floor(Math.random() * 45) + 1;
+      } while (main.includes(bonus));
+
+      return { main, bonus };
+    }
+
+    function createGameElement(game, gameIndex, animDelay) {
+      const item = document.createElement('div');
+      item.className = 'game-item';
+      item.innerHTML = `<div class="game-label">${gameIndex}게임</div><div class="balls-row"></div>`;
+      const row = item.querySelector('.balls-row');
+
+      game.main.forEach((num, i) => {
+        const ball = document.createElement('span');
+        ball.className = `ball ${getBallColor(num)} pop`;
+        ball.textContent = num;
+        ball.style.animationDelay = `${animDelay + i * 0.05}s`;
+        row.appendChild(ball);
+      });
+
+      const bonusWrap = document.createElement('span');
+      bonusWrap.className = 'bonus-wrap';
+      bonusWrap.innerHTML = '<span class="bonus-label">+</span>';
+      const bonusBall = document.createElement('span');
+      bonusBall.className = `ball bonus ${getBallColor(game.bonus)} pop`;
+      bonusBall.textContent = game.bonus;
+      bonusBall.style.animationDelay = `${animDelay + 0.4}s`;
+      bonusWrap.appendChild(bonusBall);
+      row.appendChild(bonusWrap);
+
+      return item;
+    }
+
+    function showGames(games) {
+      gameList.innerHTML = '';
+      games.forEach((game, i) => {
+        gameList.appendChild(createGameElement(game, i + 1, i * 0.1));
+      });
+    }
+
+    const btnText = document.getElementById('btnText');
+    function handleGenerate() {
+      generateBtn.disabled = true;
+      btnText.textContent = '뽑는 중...';
+
+      const games = [];
+      for (let i = 0; i < GAMES_COUNT; i++) {
+        games.push(generateOneGame());
+      }
+      showGames(games);
+
+      setTimeout(() => {
+        generateBtn.disabled = false;
+        btnText.textContent = '5게임 다시 뽑기';
+      }, 800);
+    }
+
+    generateBtn.addEventListener('click', handleGenerate);
+
+    // 첫 화면에서 5게임 표시
+    const initial = [];
+    for (let i = 0; i < GAMES_COUNT; i++) initial.push(generateOneGame());
+    showGames(initial);
+  </script>
+</body>
+</html>
