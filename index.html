@@ -310,6 +310,64 @@
       font-size: 0.8rem;
       color: var(--text-muted);
     }
+
+    /* 2026년 1등 당첨번호 섹션 */
+    .history-section {
+      margin-bottom: 3rem;
+    }
+    .history-section .row-title {
+      margin-bottom: 1rem;
+    }
+    .win-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .win-item {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--border);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .win-item:hover {
+      background: #ebebeb;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .win-item .draw-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .win-item .draw-round {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .win-item .draw-date {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .win-item .draw-prize {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+    .win-item .balls-row {
+      min-height: 48px;
+    }
+    .win-item .ball {
+      width: 40px;
+      height: 40px;
+      font-size: 1rem;
+    }
+    .win-item .ball.bonus {
+      width: 36px;
+      height: 36px;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
@@ -340,6 +398,10 @@
   </section>
 
   <main class="main" id="recommend">
+    <section class="history-section" id="history2026">
+      <h2 class="row-title">2026년 1등 당첨번호</h2>
+      <div class="win-list" id="winList"></div>
+    </section>
     <h2 class="row-title">추천 번호</h2>
     <div class="card">
       <div class="game-list" id="gameList"></div>
@@ -447,6 +509,48 @@
     const initial = [];
     for (let i = 0; i < GAMES_COUNT; i++) initial.push(generateOneGame());
     showGames(initial);
+
+    // 2026년 1등 당첨번호
+    const WIN_2026 = [
+      { round: 1205, date: '2026년 1월 3일', main: [1, 4, 16, 23, 31, 41], bonus: 2, winners: 10, prize: '32억 2,638만원' },
+      { round: 1206, date: '2026년 1월 10일', main: [1, 3, 17, 26, 27, 42], bonus: 23, winners: 15, prize: '18억 6,880만원' },
+      { round: 1207, date: '2026년 1월 17일', main: [10, 22, 24, 27, 38, 45], bonus: 11, winners: 17, prize: '17억 3,320만원' },
+      { round: 1208, date: '2026년 1월 24일', main: [6, 27, 30, 36, 38, 42], bonus: 25, winners: 6, prize: '50억 171만원' }
+    ];
+
+    const winList = document.getElementById('winList');
+    WIN_2026.forEach((draw) => {
+      const item = document.createElement('div');
+      item.className = 'win-item';
+      item.innerHTML = `
+        <div class="draw-header">
+          <span class="draw-round">${draw.round}회</span>
+          <span class="draw-date">${draw.date} 추첨</span>
+        </div>
+      `;
+      const row = document.createElement('div');
+      row.className = 'balls-row';
+      draw.main.forEach((num) => {
+        const ball = document.createElement('span');
+        ball.className = `ball ${getBallColor(num)}`;
+        ball.textContent = num;
+        row.appendChild(ball);
+      });
+      const bonusWrap = document.createElement('span');
+      bonusWrap.className = 'bonus-wrap';
+      bonusWrap.innerHTML = '<span class="bonus-label">+</span>';
+      const bonusBall = document.createElement('span');
+      bonusBall.className = `ball bonus ${getBallColor(draw.bonus)}`;
+      bonusBall.textContent = draw.bonus;
+      bonusWrap.appendChild(bonusBall);
+      row.appendChild(bonusWrap);
+      item.appendChild(row);
+      const prizeDiv = document.createElement('div');
+      prizeDiv.className = 'draw-prize';
+      prizeDiv.textContent = `1등 ${draw.winners}명 · 각 ${draw.prize}`;
+      item.appendChild(prizeDiv);
+      winList.appendChild(item);
+    });
   </script>
 </body>
 </html>
